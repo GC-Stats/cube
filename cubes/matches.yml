@@ -71,3 +71,51 @@ cubes:
     measures:
       - name: count
         type: count
+
+      - name: avg_team_a_score
+        sql: team_a_score
+        type: avg
+
+      - name: sum_team_a_score
+        sql: team_a_score
+        type: sum
+
+      - name: min_team_a_score
+        sql: team_a_score
+        type: min
+
+      - name: max_team_a_score
+        sql: team_a_score
+        type: max
+
+      - name: avg_team_b_score
+        sql: team_b_score
+        type: avg
+
+      - name: sum_team_b_score
+        sql: team_b_score
+        type: sum
+
+      - name: min_team_b_score
+        sql: team_b_score
+        type: min
+
+      - name: max_team_b_score
+        sql: team_b_score
+        type: max
+
+      - name: avg_best_of
+        sql: best_of
+        type: avg
+
+      - name: sum_best_of
+        sql: best_of
+        type: sum
+
+      - name: min_best_of
+        sql: best_of
+        type: min
+
+      - name: max_best_of
+        sql: best_of
+        type: max

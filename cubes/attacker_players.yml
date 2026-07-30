@@ -23,3 +23,7 @@ cubes:
       - name: country_code
         sql: country_code
         type: string
+
+    measures:
+      - name: count
+        type: count

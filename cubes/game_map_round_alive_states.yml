@@ -56,3 +56,27 @@ cubes:
     measures:
       - name: count
         type: count
+
+      - name: avg_atk_alive
+        sql: atk_alive
+        type: avg
+
+      - name: min_atk_alive
+        sql: atk_alive
+        type: min
+
+      - name: max_atk_alive
+        sql: atk_alive
+        type: max
+
+      - name: avg_def_alive
+        sql: def_alive
+        type: avg
+
+      - name: min_def_alive
+        sql: def_alive
+        type: min
+
+      - name: max_def_alive
+        sql: def_alive
+        type: max

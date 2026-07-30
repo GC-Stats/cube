@@ -68,3 +68,17 @@ cubes:
     measures:
       - name: count
         type: count
+
+      # Grouped by game_map_id, this is the total number of rounds played on
+      # that map (round_number is 1-indexed and sequential).
+      - name: max_round_number
+        sql: round_number
+        type: max
+
+      - name: min_round_number
+        sql: round_number
+        type: min
+
+      - name: avg_round_number
+        sql: round_number
+        type: avg

@@ -68,3 +68,17 @@ cubes:
     measures:
       - name: kill_count
         type: count
+
+      # Average time (ms since round start) a kill happens at, within
+      # whatever grouping is applied (e.g. per map, per weapon).
+      - name: avg_time_ms
+        sql: time_ms
+        type: avg
+
+      - name: min_time_ms
+        sql: time_ms
+        type: min
+
+      - name: max_time_ms
+        sql: time_ms
+        type: max

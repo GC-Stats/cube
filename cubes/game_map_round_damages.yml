@@ -57,17 +57,41 @@ cubes:
         sql: damage
         type: sum
 
+      - name: avg_damage
+        sql: damage
+        type: avg
+
+      - name: min_damage
+        sql: damage
+        type: min
+
+      - name: max_damage
+        sql: damage
+        type: max
+
       - name: total_headshots
         sql: headshots
         type: sum
+
+      - name: avg_headshots
+        sql: headshots
+        type: avg
 
       - name: total_bodyshots
         sql: bodyshots
         type: sum
 
+      - name: avg_bodyshots
+        sql: bodyshots
+        type: avg
+
       - name: total_legshots
         sql: legshots
         type: sum
+
+      - name: avg_legshots
+        sql: legshots
+        type: avg
 
       - name: headshot_rate
         sql: "SUM(headshots) / NULLIF(SUM(headshots + bodyshots + legshots), 0)"

@@ -57,6 +57,10 @@ cubes:
       - name: count
         type: count
 
+      # total_kills is known to disagree with game_map_round_kills.kill_count
+      # (redundant, unreconciled source — see views/kill_stats.yml). Use
+      # game_map_round_kills for kill counting; not adding an avg_kills
+      # variant here on purpose, to avoid encouraging reliance on this field.
       - name: total_kills
         sql: kills
         type: sum
@@ -65,14 +69,58 @@ cubes:
         sql: assists
         type: sum
 
+      - name: avg_assists
+        sql: assists
+        type: avg
+
+      - name: min_assists
+        sql: assists
+        type: min
+
+      - name: max_assists
+        sql: assists
+        type: max
+
       - name: total_score
         sql: score
         type: sum
+
+      - name: avg_score
+        sql: score
+        type: avg
+
+      - name: min_score
+        sql: score
+        type: min
+
+      - name: max_score
+        sql: score
+        type: max
 
       - name: avg_loadout_value
         sql: loadout_value
         type: avg
 
+      - name: min_loadout_value
+        sql: loadout_value
+        type: min
+
+      - name: max_loadout_value
+        sql: loadout_value
+        type: max
+
       - name: total_economy_spent
         sql: economy_spent
         type: sum
+
+      - name: avg_economy_spent
+        sql: economy_spent
+        type: avg
+
+      - name: min_economy_spent
+        sql: economy_spent
+        type: min
+
+      - name: max_economy_spent
+        sql: economy_spent
+        type: max
