@@ -1,0 +1,41 @@
+cubes:
+  - name: players
+    sql_table: gc.players
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: handle
+        sql: handle
+        type: string
+
+      - name: first_name
+        sql: first_name
+        type: string
+
+      - name: last_name
+        sql: last_name
+        type: string
+
+      - name: country_code
+        sql: country_code
+        type: string
+
+      - name: vlr_id
+        sql: vlr_id
+        type: number
+
+      - name: is_active
+        sql: is_active
+        type: boolean
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

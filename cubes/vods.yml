@@ -1,0 +1,42 @@
+cubes:
+  - name: vods
+    sql_table: gc.vods
+
+    joins:
+      - name: matches
+        relationship: many_to_one
+        sql: "{CUBE}.match_id = {matches}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_id
+        sql: game_map_id
+        type: number
+
+      - name: publisher_id
+        sql: publisher_id
+        type: number
+
+      - name: url
+        sql: url
+        type: string
+
+      - name: language_code
+        sql: language_code
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

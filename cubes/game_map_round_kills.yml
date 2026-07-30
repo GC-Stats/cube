@@ -1,0 +1,70 @@
+cubes:
+  - name: game_map_round_kills
+    sql_table: gc.game_map_round_kills
+
+    joins:
+      - name: game_map_rounds
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_rounds}.id"
+
+      - name: killer_players
+        relationship: many_to_one
+        sql: "{CUBE}.killer_player_id = {killer_players}.id"
+
+      - name: victim_players
+        relationship: many_to_one
+        sql: "{CUBE}.victim_player_id = {victim_players}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_round_id
+        sql: game_map_round_id
+        type: number
+
+      - name: killer_player_id
+        sql: killer_player_id
+        type: number
+
+      - name: victim_player_id
+        sql: victim_player_id
+        type: number
+
+      - name: time_ms
+        sql: time_ms
+        type: number
+
+      - name: weapon
+        sql: weapon
+        type: string
+
+      - name: damage_type
+        sql: damage_type
+        type: string
+
+      - name: is_secondary_fire
+        sql: is_secondary_fire
+        type: boolean
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: kill_count
+        type: count

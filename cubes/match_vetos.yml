@@ -1,0 +1,54 @@
+cubes:
+  - name: match_vetos
+    sql_table: gc.match_vetos
+
+    joins:
+      - name: matches
+        relationship: many_to_one
+        sql: "{CUBE}.match_id = {matches}.id"
+
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: map_name
+        sql: map_name
+        type: string
+
+      - name: type
+        sql: type
+        type: string
+
+      - name: side
+        sql: side
+        type: string
+
+      - name: order
+        sql: "`order`"
+        type: number
+
+      - name: side_picked_by
+        sql: side_picked_by
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

@@ -1,0 +1,50 @@
+cubes:
+  - name: tournament_phases
+    sql_table: gc.tournament_phases
+
+    joins:
+      - name: tournaments
+        relationship: many_to_one
+        sql: "{CUBE}.tournament_id = {tournaments}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: name
+        sql: name
+        type: string
+
+      - name: format
+        sql: format
+        type: string
+
+      - name: start_date
+        sql: start_date
+        type: time
+
+      - name: end_date
+        sql: end_date
+        type: time
+
+      - name: parent_id
+        sql: parent_id
+        type: number
+
+      - name: order
+        sql: "`order`"
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

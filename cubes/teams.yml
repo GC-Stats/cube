@@ -1,0 +1,37 @@
+cubes:
+  - name: teams
+    sql_table: gc.teams
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: name
+        sql: name
+        type: string
+
+      - name: short_name
+        sql: short_name
+        type: string
+
+      - name: country_code
+        sql: country_code
+        type: string
+
+      - name: vlr_id
+        sql: vlr_id
+        type: number
+
+      - name: is_active
+        sql: is_active
+        type: boolean
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

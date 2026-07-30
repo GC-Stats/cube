@@ -1,0 +1,30 @@
+cubes:
+  - name: match_streams
+    sql_table: gc.match_streams
+
+    joins:
+      - name: matches
+        relationship: many_to_one
+        sql: "{CUBE}.match_id = {matches}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: stream_channel_id
+        sql: stream_channel_id
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

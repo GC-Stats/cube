@@ -1,0 +1,42 @@
+cubes:
+  - name: player_team
+    sql_table: gc.player_team
+
+    joins:
+      - name: players
+        relationship: many_to_one
+        sql: "{CUBE}.player_id = {players}.id"
+
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: player_id
+        sql: player_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: role
+        sql: role
+        type: string
+
+      - name: joined_at
+        sql: joined_at
+        type: time
+
+      - name: left_at
+        sql: left_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

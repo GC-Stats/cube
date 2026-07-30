@@ -1,0 +1,78 @@
+cubes:
+  - name: game_map_round_player_stats
+    sql_table: gc.game_map_round_player_stats
+
+    joins:
+      - name: game_map_rounds
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_rounds}.id"
+
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_round_id
+        sql: game_map_round_id
+        type: number
+
+      - name: player_id
+        sql: player_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: weapon_id
+        sql: weapon_id
+        type: string
+
+      - name: armor
+        sql: armor
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+
+      - name: total_kills
+        sql: kills
+        type: sum
+
+      - name: total_assists
+        sql: assists
+        type: sum
+
+      - name: total_score
+        sql: score
+        type: sum
+
+      - name: avg_loadout_value
+        sql: loadout_value
+        type: avg
+
+      - name: total_economy_spent
+        sql: economy_spent
+        type: sum

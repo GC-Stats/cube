@@ -1,0 +1,25 @@
+cubes:
+  - name: killer_players
+    sql: "SELECT * FROM gc.players"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: handle
+        sql: handle
+        type: string
+
+      - name: first_name
+        sql: first_name
+        type: string
+
+      - name: last_name
+        sql: last_name
+        type: string
+
+      - name: country_code
+        sql: country_code
+        type: string

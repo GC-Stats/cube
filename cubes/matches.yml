@@ -1,0 +1,73 @@
+cubes:
+  - name: matches
+    sql_table: gc.matches
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: round_number
+        sql: round_number
+        type: number
+
+      - name: round_name
+        sql: round_name
+        type: string
+
+      - name: match_order
+        sql: match_order
+        type: number
+
+      - name: team_a_id
+        sql: team_a_id
+        type: number
+
+      - name: team_b_id
+        sql: team_b_id
+        type: number
+
+      - name: scheduled_at
+        sql: scheduled_at
+        type: time
+
+      - name: status
+        sql: status
+        type: string
+
+      - name: status_priority
+        sql: status_priority
+        type: number
+
+      - name: team_a_score
+        sql: team_a_score
+        type: number
+
+      - name: team_b_score
+        sql: team_b_score
+        type: number
+
+      - name: best_of
+        sql: best_of
+        type: number
+
+      - name: patch
+        sql: patch
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

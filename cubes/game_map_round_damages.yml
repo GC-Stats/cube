@@ -1,0 +1,75 @@
+cubes:
+  - name: game_map_round_damages
+    sql_table: gc.game_map_round_damages
+
+    joins:
+      - name: game_map_rounds
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_rounds}.id"
+
+      - name: attacker_players
+        relationship: many_to_one
+        sql: "{CUBE}.attacker_player_id = {attacker_players}.id"
+
+      - name: receiver_players
+        relationship: many_to_one
+        sql: "{CUBE}.receiver_player_id = {receiver_players}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_round_id
+        sql: game_map_round_id
+        type: number
+
+      - name: attacker_player_id
+        sql: attacker_player_id
+        type: number
+
+      - name: receiver_player_id
+        sql: receiver_player_id
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+
+      - name: total_damage
+        sql: damage
+        type: sum
+
+      - name: total_headshots
+        sql: headshots
+        type: sum
+
+      - name: total_bodyshots
+        sql: bodyshots
+        type: sum
+
+      - name: total_legshots
+        sql: legshots
+        type: sum
+
+      - name: headshot_rate
+        sql: "SUM(headshots) / NULLIF(SUM(headshots + bodyshots + legshots), 0)"
+        type: number
+        format: percent

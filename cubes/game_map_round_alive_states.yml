@@ -1,0 +1,58 @@
+cubes:
+  - name: game_map_round_alive_states
+    sql_table: gc.game_map_round_alive_states
+
+    joins:
+      - name: game_map_rounds
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_rounds}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_round_id
+        sql: game_map_round_id
+        type: number
+
+      - name: sequence
+        sql: sequence
+        type: number
+
+      - name: time_ms
+        sql: time_ms
+        type: number
+
+      - name: atk_alive
+        sql: atk_alive
+        type: number
+
+      - name: def_alive
+        sql: def_alive
+        type: number
+
+      - name: winner_side
+        sql: winner_side
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count

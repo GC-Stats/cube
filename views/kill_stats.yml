@@ -1,0 +1,44 @@
+views:
+  - name: kill_stats
+    description: >
+      Stats de kills par joueuse, arme (dont l'Operator, qui est une valeur
+      de l'arme, pas un champ séparé), map et tournoi. `kill_count` est la
+      source unique de vérité pour un nombre de kills — ne pas utiliser
+      game_map_round_player_stats.total_kills pour cette notion, source
+      pré-agrégée redondante non réconciliée avec game_map_round_kills
+      (voir ASSUMPTIONS.md). game_map_round_player_stats est exclue de
+      cette view tant que cette redondance n'est pas résolue.
+
+    cubes:
+      - join_path: game_map_round_kills
+        includes:
+          - kill_count
+          - weapon
+          - damage_type
+          - is_secondary_fire
+          - time_ms
+          - created_at
+
+      - join_path: game_map_round_kills.killer_players
+        prefix: true
+        includes:
+          - handle
+
+      - join_path: game_map_round_kills.victim_players
+        prefix: true
+        includes:
+          - handle
+
+      - join_path: game_map_round_kills.game_map_rounds
+        prefix: true
+        includes:
+          - round_number
+          - win_type
+          - winning_team
+
+      - join_path: game_map_round_kills.game_map_rounds.matches
+        prefix: true
+        includes:
+          - tournament_id
+          - phase_id
+          - patch
