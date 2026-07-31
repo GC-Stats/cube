@@ -1,0 +1,24 @@
+views:
+  - name: player_positions
+    description: >
+      Per-player positional telemetry (x/y, view angle) at moments of
+      interest during a round (event_type/role indicate what triggered the
+      snapshot, e.g. a kill). High-volume, granular event log — sourced
+      from game_map_round_player_positions.
+
+    cubes:
+      - join_path: game_map_round_player_positions
+        includes:
+          - tournament_id
+          - phase_id
+          - match_id
+          - game_map_round_id
+          - event_type
+          - player_id
+          - role
+          - x
+          - y
+          - view_radians
+          - time_ms
+          - created_at
+          - count

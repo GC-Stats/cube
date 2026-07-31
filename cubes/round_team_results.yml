@@ -1,0 +1,103 @@
+cubes:
+  # Same long-format transform as match_team_results, at round granularity.
+  # game_map_rounds already has atk_team/def_team/winning_team, so no join
+  # is needed to resolve team_id — just two rows per round, one per side.
+  # A `side` dimension is kept so ATK/DEF-specific round win rate is still
+  # answerable here too, but leaving it out of the query gives the plain
+  # overall round win rate that was previously missing entirely.
+  - name: round_team_results
+    sql: >
+      SELECT
+        id * 2 AS id, id AS game_map_round_id, match_id, tournament_id, phase_id, game_map_id,
+        atk_team AS team_id, def_team AS opponent_id,
+        CASE WHEN winning_team = atk_team THEN 1 WHEN winning_team = def_team THEN 0 ELSE NULL END AS is_winner,
+        'atk' AS side, win_type, created_at
+      FROM gc.game_map_rounds
+      WHERE atk_team IS NOT NULL AND def_team IS NOT NULL AND winning_team IS NOT NULL
+      UNION ALL
+      SELECT
+        id * 2 + 1 AS id, id AS game_map_round_id, match_id, tournament_id, phase_id, game_map_id,
+        def_team AS team_id, atk_team AS opponent_id,
+        CASE WHEN winning_team = def_team THEN 1 WHEN winning_team = atk_team THEN 0 ELSE NULL END AS is_winner,
+        'def' AS side, win_type, created_at
+      FROM gc.game_map_rounds
+      WHERE atk_team IS NOT NULL AND def_team IS NOT NULL AND winning_team IS NOT NULL
+
+    joins:
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+      # Bridges this cube to the rest of the round-level model (kills,
+      # damages, alive states, player stats, ...) so e.g. "round win rate
+      # filtered by weapon used" is a valid cross-cube query instead of
+      # erroring with "can't find join path".
+      - name: game_map_rounds
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_rounds}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: game_map_round_id
+        sql: game_map_round_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: game_map_id
+        sql: game_map_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: opponent_id
+        sql: opponent_id
+        type: number
+
+      - name: is_winner
+        sql: is_winner
+        type: boolean
+
+      - name: side
+        sql: side
+        type: string
+
+      - name: win_type
+        sql: win_type
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: rounds_played
+        type: count
+
+      - name: rounds_won
+        sql: is_winner
+        type: sum
+
+      # The classic round win rate — leave `side` out of the query for the
+      # plain overall figure, or filter/group by it for an ATK- or
+      # DEF-only round win rate at the team level.
+      - name: win_rate
+        sql: is_winner
+        type: avg
+        format: percent

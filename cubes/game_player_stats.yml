@@ -1,0 +1,154 @@
+cubes:
+  - name: game_player_stats
+    sql_table: gc.game_player_stats
+
+    joins:
+      - name: game_maps
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_id = {game_maps}.id"
+
+      - name: players
+        relationship: many_to_one
+        sql: "{CUBE}.player_id = {players}.id"
+
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_id
+        sql: game_map_id
+        type: number
+
+      - name: player_id
+        sql: player_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: agent_name
+        sql: agent_name
+        type: string
+
+      - name: val_name
+        sql: val_name
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+
+      - name: total_kills
+        sql: kills
+        type: sum
+
+      - name: avg_kills
+        sql: kills
+        type: avg
+
+      - name: max_kills
+        sql: kills
+        type: max
+
+      - name: total_deaths
+        sql: deaths
+        type: sum
+
+      - name: avg_deaths
+        sql: deaths
+        type: avg
+
+      - name: min_deaths
+        sql: deaths
+        type: min
+
+      # Per-map K/D ratio — summed across whatever grouping is applied,
+      # not an average of per-map ratios (avoids the small-sample-size skew
+      # a 1-map 3/0 outlier would cause if ratios were averaged directly).
+      - name: kd_ratio
+        sql: "SUM(kills) / NULLIF(SUM(deaths), 0)"
+        type: number
+        format: number
+
+      - name: total_assists
+        sql: assists
+        type: sum
+
+      - name: avg_assists
+        sql: assists
+        type: avg
+
+      - name: avg_acs
+        sql: acs
+        type: avg
+
+      - name: max_acs
+        sql: acs
+        type: max
+
+      - name: avg_adr
+        sql: adr
+        type: avg
+
+      - name: max_adr
+        sql: adr
+        type: max
+
+      - name: avg_kast_percentage
+        sql: kast_percentage
+        type: avg
+
+      - name: total_first_kills
+        sql: first_kills
+        type: sum
+
+      - name: avg_first_kills
+        sql: first_kills
+        type: avg
+
+      - name: total_first_deaths
+        sql: first_deaths
+        type: sum
+
+      - name: avg_first_deaths
+        sql: first_deaths
+        type: avg
+
+      - name: avg_headshot_percentage
+        sql: headshot_percentage
+        type: avg
+
+      - name: max_headshot_percentage
+        sql: headshot_percentage
+        type: max
+
+      # Map win rate at this table's own grain (one row per player per
+      # map) — e.g. "win rate on maps where this player's ACS was above
+      # 250" is then a plain single-table filter, no join-driven fan-out.
+      - name: win_rate
+        sql: "CASE WHEN {CUBE}.team_id = {game_maps.winning_team_id} THEN 1 ELSE 0 END"
+        type: avg
+        format: percent

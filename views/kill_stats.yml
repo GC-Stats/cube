@@ -36,6 +36,11 @@ views:
           - win_type
           - winning_team
 
+      - join_path: game_map_round_kills.game_map_rounds.game_maps
+        prefix: true
+        includes:
+          - map_name
+
       - join_path: game_map_round_kills.game_map_rounds.matches
         prefix: true
         includes:

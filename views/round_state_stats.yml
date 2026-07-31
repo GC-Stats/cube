@@ -1,0 +1,32 @@
+views:
+  - name: round_state_stats
+    description: >
+      Time-series snapshots of attacker/defender alive counts during a
+      round, with the round's eventual winning side — group by
+      [atk_alive, def_alive] to answer "when it's X attackers vs Y
+      defenders, how often does ATK/DEF end up winning" for any count
+      combo (a superset of the 1vX solo-clutch scenarios player_advanced_stats
+      tracks). Sourced from game_map_round_alive_states.
+
+    cubes:
+      - join_path: game_map_round_alive_states
+        includes:
+          - tournament_id
+          - phase_id
+          - match_id
+          - game_map_round_id
+          - sequence
+          - time_ms
+          - atk_alive
+          - def_alive
+          - winner_side
+          - created_at
+          - count
+          - avg_atk_alive
+          - min_atk_alive
+          - max_atk_alive
+          - avg_def_alive
+          - min_def_alive
+          - max_def_alive
+          - atk_win_rate
+          - def_win_rate

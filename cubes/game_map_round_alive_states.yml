@@ -7,6 +7,17 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.game_map_round_id = {game_map_rounds}.id"
 
+      # Direct joins to the other round-grain fact tables — see the
+      # matching comment in game_map_round_kills.yml for why these exist
+      # and the fan-out caveat (never combine measures from both sides).
+      - name: game_map_round_player_positions
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_player_positions}.game_map_round_id"
+
+      - name: round_team_results
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {round_team_results}.game_map_round_id"
+
     dimensions:
       - name: id
         sql: id
@@ -80,3 +91,19 @@ cubes:
       - name: max_def_alive
         sql: def_alive
         type: max
+
+      # Generic "XvY" win rate: every row already carries the alive counts
+      # for both sides at that moment AND the round's eventual winner_side,
+      # so grouping by [atk_alive, def_alive] and reading this measure
+      # answers "when it's 2 attackers vs 1 defender, how often does ATK
+      # end up winning the round" for any count combo — not just the 1vX
+      # solo-clutch scenarios game_player_advanced_stats tracks.
+      - name: atk_win_rate
+        sql: "CASE WHEN winner_side = 'atk' THEN 1 ELSE 0 END"
+        type: avg
+        format: percent
+
+      - name: def_win_rate
+        sql: "CASE WHEN winner_side = 'def' THEN 1 ELSE 0 END"
+        type: avg
+        format: percent

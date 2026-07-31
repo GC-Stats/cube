@@ -1,0 +1,44 @@
+views:
+  - name: match_schedule
+    description: >
+      Match (series) metadata — teams, scores, best-of, patch, schedule and
+      status — one row per match. Reference/schedule data, not a large fact
+      table, so no narrowing filter is required. For per-team win/loss
+      ratios use match_results instead (this view keeps both teams on one
+      row, which isn't a plain "win rate" measure).
+
+    cubes:
+      - join_path: matches
+        includes:
+          - id
+          - tournament_id
+          - phase_id
+          - round_number
+          - round_name
+          - match_order
+          - team_a_id
+          - team_b_id
+          - scheduled_at
+          - status
+          - status_priority
+          - team_a_score
+          - team_b_score
+          - best_of
+          - winning_team_id
+          - losing_team_id
+          - patch
+          - created_at
+          - matchup_team_names
+          - count
+
+      - join_path: matches.team_a
+        prefix: true
+        includes:
+          - name
+          - short_name
+
+      - join_path: matches.team_b
+        prefix: true
+        includes:
+          - name
+          - short_name

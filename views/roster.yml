@@ -1,0 +1,30 @@
+views:
+  - name: roster
+    description: >
+      Player-to-team assignment history (role, joined_at/left_at) —
+      reference data, not a large fact table, so no narrowing filter is
+      required to query it.
+
+    cubes:
+      - join_path: player_team
+        includes:
+          - player_id
+          - team_id
+          - role
+          - joined_at
+          - left_at
+          - count
+
+      - join_path: player_team.players
+        prefix: true
+        includes:
+          - handle
+          - country_code
+          - is_active
+
+      - join_path: player_team.teams
+        prefix: true
+        includes:
+          - name
+          - short_name
+          - country_code

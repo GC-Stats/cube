@@ -1,0 +1,27 @@
+views:
+  - name: map_results
+    description: >
+      Map outcomes from each team's own perspective (one row per team per
+      map, so "map win rate" is a plain ratio) — long-format transform of
+      game_maps/matches. Sourced from map_team_results.
+
+    cubes:
+      - join_path: map_team_results
+        includes:
+          - game_map_id
+          - match_id
+          - tournament_id
+          - phase_id
+          - team_id
+          - opponent_id
+          - is_winner
+          - map_name
+          - created_at
+          - maps_played
+          - maps_won
+          - win_rate
+
+      - join_path: map_team_results.teams
+        prefix: true
+        includes:
+          - name

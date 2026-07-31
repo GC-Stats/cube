@@ -1,0 +1,36 @@
+views:
+  - name: round_results
+    description: >
+      Round outcomes from each team's own perspective (one row per team per
+      round, so "round win rate" is a plain ratio) — long-format transform
+      of game_map_rounds. Use `side` (atk/def) to split ATK-only or
+      DEF-only round win rate, or omit it for the overall figure. Sourced
+      from round_team_results.
+
+    cubes:
+      - join_path: round_team_results
+        includes:
+          - game_map_round_id
+          - match_id
+          - tournament_id
+          - phase_id
+          - game_map_id
+          - team_id
+          - opponent_id
+          - is_winner
+          - side
+          - win_type
+          - created_at
+          - rounds_played
+          - rounds_won
+          - win_rate
+
+      - join_path: round_team_results.teams
+        prefix: true
+        includes:
+          - name
+
+      - join_path: round_team_results.game_map_rounds.game_maps
+        prefix: true
+        includes:
+          - map_name

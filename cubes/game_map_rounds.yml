@@ -7,6 +7,10 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.match_id = {matches}.id"
 
+      - name: game_maps
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_id = {game_maps}.id"
+
     dimensions:
       - name: id
         sql: id

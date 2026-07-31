@@ -11,6 +11,41 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.team_id = {teams}.id"
 
+      # Direct joins to every other round-grain fact table — Cube's join
+      # graph resolver does NOT automatically bridge two fact cubes just
+      # because both separately join to game_map_rounds (verified live: it
+      # errors "Can't find join path" even though the hub join exists on
+      # both sides). `many_to_many` isn't a supported relationship value in
+      # this Cube version (confirmed via its own compile-error message —
+      # only belongs_to/many_to_one, has_many/one_to_many, has_one/
+      # one_to_one exist here), so `many_to_one` is used purely to get a
+      # plain SQL JOIN generated; it does NOT mean this table only has one
+      # row per sibling row. Each of these pairs is genuinely many-to-many
+      # relative to a round (this table: up to ~10 rows/round; the others:
+      # a variable kill/damage/snapshot count/round) — combining a MEASURE
+      # from one side with a MEASURE from the other in the same query will
+      # fan-out and inflate both, so only mix a measure from one side with
+      # a DIMENSION/filter from the other, never measures from both.
+      - name: game_map_round_kills
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_kills}.game_map_round_id"
+
+      - name: game_map_round_damages
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_damages}.game_map_round_id"
+
+      - name: game_map_round_alive_states
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_alive_states}.game_map_round_id"
+
+      - name: game_map_round_player_positions
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_player_positions}.game_map_round_id"
+
+      - name: round_team_results
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {round_team_results}.game_map_round_id"
+
     dimensions:
       - name: id
         sql: id
@@ -124,3 +159,16 @@ cubes:
       - name: max_economy_spent
         sql: economy_spent
         type: max
+
+      # Round win rate, computed at THIS table's own grain (one row per
+      # player per round) rather than by joining round_team_results or
+      # game_map_round_alive_states — both of those have a fixed number of
+      # rows per round (2 and N respectively), so joining them to this table
+      # would fan-out and multiply win/loss rows unevenly per round,
+      # silently biasing the average. Doing it here instead means "win rate
+      # when weapon=Operator" is a plain single-table filter, no join, no
+      # fan-out risk.
+      - name: win_rate
+        sql: "CASE WHEN {CUBE}.team_id = {game_map_rounds.winning_team} THEN 1 ELSE 0 END"
+        type: avg
+        format: percent

@@ -1,0 +1,108 @@
+cubes:
+  - name: game_maps
+    sql_table: gc.game_maps
+
+    joins:
+      - name: matches
+        relationship: many_to_one
+        sql: "{CUBE}.match_id = {matches}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: map_name
+        sql: map_name
+        type: string
+
+      - name: order
+        sql: "`order`"
+        type: number
+
+      - name: team_a_score
+        sql: team_a_score
+        type: number
+
+      - name: team_b_score
+        sql: team_b_score
+        type: number
+
+      - name: is_completed
+        sql: is_completed
+        type: boolean
+
+      # The one place map-level win/loss actually lives — game_maps only
+      # stores team_a_score/team_b_score, so "who won" has to be resolved
+      # against the parent match's team_a_id/team_b_id via the join above.
+      # NULL for an unfinished or tied (shouldn't happen in Valorant) map.
+      - name: winning_team_id
+        sql: "CASE WHEN {CUBE}.is_completed = 0 THEN NULL WHEN {CUBE}.team_a_score > {CUBE}.team_b_score THEN {matches.team_a_id} WHEN {CUBE}.team_b_score > {CUBE}.team_a_score THEN {matches.team_b_id} ELSE NULL END"
+        type: number
+
+      - name: losing_team_id
+        sql: "CASE WHEN {CUBE}.is_completed = 0 THEN NULL WHEN {CUBE}.team_a_score > {CUBE}.team_b_score THEN {matches.team_b_id} WHEN {CUBE}.team_b_score > {CUBE}.team_a_score THEN {matches.team_a_id} ELSE NULL END"
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+      # Same order-independent team-pair shortcut as matches.matchup_team_names
+      # — a map inherits its parent match's two teams, so just forward it.
+      - name: matchup_team_names
+        sql: "{matches.matchup_team_names}"
+        type: string
+
+      - name: matchup_team_ids
+        sql: "{matches.matchup_team_ids}"
+        type: string
+
+    measures:
+      - name: count
+        type: count
+
+      - name: avg_team_a_score
+        sql: team_a_score
+        type: avg
+
+      - name: sum_team_a_score
+        sql: team_a_score
+        type: sum
+
+      - name: min_team_a_score
+        sql: team_a_score
+        type: min
+
+      - name: max_team_a_score
+        sql: team_a_score
+        type: max
+
+      - name: avg_team_b_score
+        sql: team_b_score
+        type: avg
+
+      - name: sum_team_b_score
+        sql: team_b_score
+        type: sum
+
+      - name: min_team_b_score
+        sql: team_b_score
+        type: min
+
+      - name: max_team_b_score
+        sql: team_b_score
+        type: max

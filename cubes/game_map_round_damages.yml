@@ -15,6 +15,21 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.receiver_player_id = {receiver_players}.id"
 
+      # Direct joins to the other round-grain fact tables — see the
+      # matching comment in game_map_round_kills.yml for why these exist
+      # and the fan-out caveat (never combine measures from both sides).
+      - name: game_map_round_alive_states
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_alive_states}.game_map_round_id"
+
+      - name: game_map_round_player_positions
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_player_positions}.game_map_round_id"
+
+      - name: round_team_results
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {round_team_results}.game_map_round_id"
+
     dimensions:
       - name: id
         sql: id

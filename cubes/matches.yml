@@ -2,6 +2,15 @@ cubes:
   - name: matches
     sql_table: gc.matches
 
+    joins:
+      - name: team_a
+        relationship: many_to_one
+        sql: "{CUBE}.team_a_id = {team_a}.id"
+
+      - name: team_b
+        relationship: many_to_one
+        sql: "{CUBE}.team_b_id = {team_b}.id"
+
     dimensions:
       - name: id
         sql: id
@@ -60,6 +69,17 @@ cubes:
         sql: best_of
         type: number
 
+      # Series-level win/loss (e.g. a BO3 decided 2-1) — NULL for an
+      # unplayed/tied match, since NULL > x and x > NULL both evaluate to
+      # NULL/false in SQL, no extra guard needed.
+      - name: winning_team_id
+        sql: "CASE WHEN {CUBE}.team_a_score > {CUBE}.team_b_score THEN {CUBE}.team_a_id WHEN {CUBE}.team_b_score > {CUBE}.team_a_score THEN {CUBE}.team_b_id ELSE NULL END"
+        type: number
+
+      - name: losing_team_id
+        sql: "CASE WHEN {CUBE}.team_a_score > {CUBE}.team_b_score THEN {CUBE}.team_b_id WHEN {CUBE}.team_b_score > {CUBE}.team_a_score THEN {CUBE}.team_a_id ELSE NULL END"
+        type: number
+
       - name: patch
         sql: patch
         type: string
@@ -67,6 +87,20 @@ cubes:
       - name: created_at
         sql: created_at
         type: time
+
+      # "Shortcut" pair-lookup: filter on team names without caring which
+      # side (team_a/team_b) either team was on. Delimited with '|' on both
+      # ends so a `contains` filter on '|Sentinels|' can't false-match a
+      # different team whose name merely contains "Sentinels" as a
+      # substring. Use two `contains` filters (one per team, ANDed) instead
+      # of the old "(team_a=X AND team_b=Y) OR (team_a=Y AND team_b=X)".
+      - name: matchup_team_names
+        sql: "CONCAT('|', {team_a.name}, '|', {team_b.name}, '|')"
+        type: string
+
+      - name: matchup_team_ids
+        sql: "CONCAT(',', {CUBE}.team_a_id, ',', {CUBE}.team_b_id, ',')"
+        type: string
 
     measures:
       - name: count
@@ -76,7 +110,7 @@ cubes:
         sql: team_a_score
         type: avg
 
-      - name: sum_team_a_score
+      - name: total_team_a_score
         sql: team_a_score
         type: sum
 
@@ -92,7 +126,7 @@ cubes:
         sql: team_b_score
         type: avg
 
-      - name: sum_team_b_score
+      - name: total_team_b_score
         sql: team_b_score
         type: sum
 
@@ -108,7 +142,7 @@ cubes:
         sql: best_of
         type: avg
 
-      - name: sum_best_of
+      - name: total_best_of
         sql: best_of
         type: sum
 

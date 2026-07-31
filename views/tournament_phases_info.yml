@@ -1,0 +1,27 @@
+views:
+  - name: tournament_phases_info
+    description: >
+      Tournament phases (group stage, playoffs...) with their parent
+      tournament's name/region/category. Reference/lookup data, not a
+      large fact table, so no narrowing filter is required.
+
+    cubes:
+      - join_path: tournament_phases
+        includes:
+          - id
+          - tournament_id
+          - name
+          - format
+          - start_date
+          - end_date
+          - parent_id
+          - order
+          - created_at
+          - count
+
+      - join_path: tournament_phases.tournaments
+        prefix: true
+        includes:
+          - name
+          - region
+          - category

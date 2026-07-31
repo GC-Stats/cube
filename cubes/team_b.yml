@@ -1,0 +1,27 @@
+cubes:
+  # Alias of teams, joined as the "team_b" side of a match — see team_a.yml
+  # for why this duplicate cube exists.
+  - name: team_b
+    sql: "SELECT * FROM gc.teams"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: name
+        sql: name
+        type: string
+
+      - name: short_name
+        sql: short_name
+        type: string
+
+      - name: country_code
+        sql: country_code
+        type: string
+
+    measures:
+      - name: count
+        type: count

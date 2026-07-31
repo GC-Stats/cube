@@ -1,0 +1,29 @@
+cubes:
+  # Alias of teams, joined as the "team_a" side of a match — same pattern as
+  # attacker_players/victim_players for players. Needed because Cube can't
+  # join the same target cube twice (team_a_id and team_b_id both -> teams)
+  # under two different roles from one source cube.
+  - name: team_a
+    sql: "SELECT * FROM gc.teams"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: name
+        sql: name
+        type: string
+
+      - name: short_name
+        sql: short_name
+        type: string
+
+      - name: country_code
+        sql: country_code
+        type: string
+
+    measures:
+      - name: count
+        type: count

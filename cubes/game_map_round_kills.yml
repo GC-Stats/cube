@@ -15,6 +15,32 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.victim_player_id = {victim_players}.id"
 
+      # Direct joins to the other round-grain fact tables — Cube's join
+      # graph doesn't bridge two fact cubes through a shared hub or through
+      # a third fact cube either (verified live), so every pair that needs
+      # to be queried together needs its own direct edge. `many_to_one` is
+      # used only because `many_to_many` isn't a valid relationship value
+      # in this Cube version — the real grain is many-to-many, so never mix
+      # a measure from both sides of one of these joins in the same query
+      # (fan-out inflates both), only a measure from one side + a
+      # dimension/filter from the other.
+      - name: game_map_round_damages
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_damages}.game_map_round_id"
+
+      - name: game_map_round_alive_states
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {game_map_round_alive_states}.game_map_round_id"
+
+      # game_map_round_player_positions already declares its own (more
+      # precise, kill_id-based) join back to this cube — not duplicating
+      # it here via game_map_round_id to avoid two competing join paths
+      # between the same pair of cubes.
+
+      - name: round_team_results
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {round_team_results}.game_map_round_id"
+
     dimensions:
       - name: id
         sql: id

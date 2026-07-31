@@ -1,0 +1,24 @@
+views:
+  - name: match_vetos_info
+    description: >
+      Map pick/ban (veto) history per match — which team picked or banned
+      which map, and which side they picked when applicable. Reference
+      data, not a large fact table, so no narrowing filter is required.
+
+    cubes:
+      - join_path: match_vetos
+        includes:
+          - match_id
+          - team_id
+          - map_name
+          - type
+          - side
+          - order
+          - side_picked_by
+          - created_at
+          - count
+
+      - join_path: match_vetos.teams
+        prefix: true
+        includes:
+          - name

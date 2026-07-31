@@ -1,0 +1,50 @@
+cubes:
+  - name: point_entries
+    sql_table: gc.point_entries
+
+    joins:
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: point_type_id
+        sql: point_type_id
+        type: number
+
+      - name: reason
+        sql: reason
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+
+      - name: total_amount
+        sql: amount
+        type: sum
+
+      - name: avg_amount
+        sql: amount
+        type: avg
+
+      - name: min_amount
+        sql: amount
+        type: min
+
+      - name: max_amount
+        sql: amount
+        type: max

@@ -1,0 +1,34 @@
+views:
+  - name: match_results
+    description: >
+      Match (series) outcomes from each team's own perspective (one row per
+      team per match, so "match win rate" is a plain ratio) — long-format
+      transform of matches. Sourced from match_team_results.
+
+    cubes:
+      - join_path: match_team_results
+        includes:
+          - match_id
+          - tournament_id
+          - phase_id
+          - team_id
+          - opponent_id
+          - is_winner
+          - best_of
+          - created_at
+          - matches_played
+          - matches_won
+          - win_rate
+
+      - join_path: match_team_results.teams
+        prefix: true
+        includes:
+          - name
+
+      - join_path: match_team_results.matches
+        prefix: true
+        includes:
+          - round_name
+          - scheduled_at
+          - status
+          - patch

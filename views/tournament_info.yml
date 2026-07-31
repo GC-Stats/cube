@@ -1,0 +1,27 @@
+views:
+  - name: tournament_info
+    description: >
+      Tournament metadata (name, region, category, prize pool, dates,
+      status) — reference/lookup data, not a large fact table, so no
+      narrowing filter is required to query it. For a tournament's phases
+      or participating teams, use tournament_phases_info /
+      tournament_participants instead (Cube can only resolve a join in the
+      direction it's declared — tournament_phases and tournament_teams both
+      declare their join pointing AT tournaments, not the reverse, so a
+      view anchored on tournaments can't reach them).
+
+    cubes:
+      - join_path: tournaments
+        includes:
+          - id
+          - name
+          - region
+          - category
+          - prize_pool
+          - location
+          - start_date
+          - end_date
+          - status
+          - active
+          - created_at
+          - count

@@ -1,0 +1,93 @@
+cubes:
+  # A "long format" transform of matches: matches has one row per match with
+  # team_a_id/team_b_id on separate columns, which makes a plain win rate
+  # per team impossible to express as a single measure (a team's matches
+  # are split across two different columns depending on which side they
+  # were). This UNIONs each match into two rows — one per team's own
+  # perspective — with a generic team_id + is_winner, so win_rate below is
+  # a genuine "matches this team won / matches this team played" ratio.
+  - name: match_team_results
+    sql: >
+      SELECT
+        id * 2 AS id, id AS match_id, tournament_id, phase_id,
+        team_a_id AS team_id, team_b_id AS opponent_id,
+        CASE WHEN team_a_score > team_b_score THEN 1 WHEN team_b_score > team_a_score THEN 0 ELSE NULL END AS is_winner,
+        best_of, created_at
+      FROM gc.matches
+      WHERE team_a_id IS NOT NULL AND team_b_id IS NOT NULL
+        AND team_a_score IS NOT NULL AND team_b_score IS NOT NULL AND team_a_score <> team_b_score
+      UNION ALL
+      SELECT
+        id * 2 + 1 AS id, id AS match_id, tournament_id, phase_id,
+        team_b_id AS team_id, team_a_id AS opponent_id,
+        CASE WHEN team_b_score > team_a_score THEN 1 WHEN team_a_score > team_b_score THEN 0 ELSE NULL END AS is_winner,
+        best_of, created_at
+      FROM gc.matches
+      WHERE team_a_id IS NOT NULL AND team_b_id IS NOT NULL
+        AND team_a_score IS NOT NULL AND team_b_score IS NOT NULL AND team_a_score <> team_b_score
+
+    joins:
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+      # Bridges to the rest of the match-level model (game_maps, and
+      # everything game_maps itself connects to) so cross-cube queries
+      # (e.g. "match win rate filtered by tournament phase") resolve
+      # instead of erroring with "can't find join path".
+      - name: matches
+        relationship: many_to_one
+        sql: "{CUBE}.match_id = {matches}.id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: opponent_id
+        sql: opponent_id
+        type: number
+
+      - name: is_winner
+        sql: is_winner
+        type: boolean
+
+      - name: best_of
+        sql: best_of
+        type: number
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: matches_played
+        type: count
+
+      - name: matches_won
+        sql: is_winner
+        type: sum
+
+      # The classic win rate — matches won / matches played by that team,
+      # grouped however you like (per team, per tournament, per patch...).
+      - name: win_rate
+        sql: is_winner
+        type: avg
+        format: percent

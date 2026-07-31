@@ -1,0 +1,101 @@
+views:
+  - name: player_advanced_stats
+    description: >
+      Per-map player situational stats: pistol/eco/force/full-buy/post-plant
+      round win rates, attack/defense side splits, clutch win rates
+      (1v1..1v5), multikills, trade kills/deaths, plants/defuses, map win
+      rate, sourced from game_player_advanced_stats — plus, via its
+      one_to_one join to game_player_stats, that view's own kills/deaths/
+      assists/ACS/ADR/headshot% (prefixed game_player_stats_*) so a question
+      combining a situational stat with a core stat (e.g. "pistol win rate
+      and headshot%") doesn't need kill_stats or player_stats at all. Use
+      kill_stats only for raw kill-event fields (weapon, who killed whom).
+
+    cubes:
+      - join_path: game_player_advanced_stats
+        includes:
+          - tournament_id
+          - phase_id
+          - match_id
+          - game_map_id
+          - player_id
+          - team_id
+          - agent_name
+          - created_at
+          - count
+          - pistol_rounds_won
+          - pistol_rounds_played
+          - pistol_win_rate
+          - eco_rounds_won
+          - eco_rounds_played
+          - eco_win_rate
+          - force_rounds_won
+          - force_rounds_played
+          - force_win_rate
+          - full_buy_rounds_won
+          - full_buy_rounds_played
+          - full_buy_win_rate
+          - post_plant_rounds_won
+          - post_plant_rounds_played
+          - post_plant_win_rate
+          - atk_rounds
+          - atk_rounds_won
+          - atk_win_rate
+          - atk_kills
+          - avg_atk_kast_percentage
+          - def_rounds
+          - def_rounds_won
+          - def_win_rate
+          - def_kills
+          - avg_def_kast_percentage
+          - clutch_1v1_won
+          - clutch_1v1_total
+          - clutch_1v1_win_rate
+          - clutch_1v2_won
+          - clutch_1v2_total
+          - clutch_1v2_win_rate
+          - clutch_1v3_won
+          - clutch_1v3_total
+          - clutch_1v3_win_rate
+          - clutch_1v4_won
+          - clutch_1v4_total
+          - clutch_1v4_win_rate
+          - clutch_1v5_won
+          - clutch_1v5_total
+          - clutch_1v5_win_rate
+          - multikill_2k
+          - multikill_3k
+          - multikill_4k
+          - multikill_5k
+          - trade_kills
+          - traded_deaths
+          - plants
+          - defuses
+          - win_rate
+
+      - join_path: game_player_advanced_stats.players
+        prefix: true
+        includes:
+          - handle
+
+      - join_path: game_player_advanced_stats.teams
+        prefix: true
+        includes:
+          - name
+
+      - join_path: game_player_advanced_stats.game_maps
+        prefix: true
+        includes:
+          - map_name
+
+      - join_path: game_player_advanced_stats.game_player_stats
+        prefix: true
+        includes:
+          - total_kills
+          - total_deaths
+          - total_assists
+          - kd_ratio
+          - avg_acs
+          - avg_adr
+          - avg_kast_percentage
+          - avg_headshot_percentage

@@ -1,0 +1,71 @@
+views:
+  - name: player_stats
+    description: >
+      Per-map player performance stats (kills, deaths, assists, ACS, ADR,
+      KAST%, first kills/deaths, headshot%, win rate) sourced from
+      game_player_stats — the reconciled per-map aggregate. Do NOT confuse
+      with kill_stats: that view counts individual kill events off
+      game_map_round_kills and is the source of truth for kill_count: this
+      view's total_kills/avg_kills are the same underlying game_player_stats
+      figures noted as redundant/unreconciled in kill_stats.yml, kept here
+      only so kills can be reported alongside deaths/assists/ACS/ADR in one
+      row per player per map. game_map_round_player_stats is excluded from
+      this view for the same reason it's excluded from kill_stats. If the
+      question also needs a situational stat (pistol/eco/clutch win rate,
+      multikills...), use player_advanced_stats instead — it carries these
+      same core figures too (prefixed game_player_stats_*) via its join.
+
+    cubes:
+      - join_path: game_player_stats
+        includes:
+          - tournament_id
+          - phase_id
+          - match_id
+          - game_map_id
+          - player_id
+          - team_id
+          - agent_name
+          - val_name
+          - created_at
+          - count
+          - total_kills
+          - avg_kills
+          - max_kills
+          - total_deaths
+          - avg_deaths
+          - min_deaths
+          - kd_ratio
+          - total_assists
+          - avg_assists
+          - avg_acs
+          - max_acs
+          - avg_adr
+          - max_adr
+          - avg_kast_percentage
+          - total_first_kills
+          - avg_first_kills
+          - total_first_deaths
+          - avg_first_deaths
+          - avg_headshot_percentage
+          - max_headshot_percentage
+          - win_rate
+
+      - join_path: game_player_stats.players
+        prefix: true
+        includes:
+          - handle
+
+      - join_path: game_player_stats.teams
+        prefix: true
+        includes:
+          - name
+
+      - join_path: game_player_stats.game_maps
+        prefix: true
+        includes:
+          - map_name
+
+      - join_path: game_player_stats.game_maps.matches
+        prefix: true
+        includes:
+          - patch

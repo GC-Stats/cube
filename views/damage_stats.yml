@@ -1,0 +1,56 @@
+views:
+  - name: damage_stats
+    description: >
+      Per-hit damage events (damage/headshots/bodyshots/legshots, headshot
+      rate) between an attacker and receiver player, at round grain.
+      Sourced from game_map_round_damages — a different fact table from
+      kill_stats (a hit here doesn't necessarily result in a kill).
+
+    cubes:
+      - join_path: game_map_round_damages
+        includes:
+          - tournament_id
+          - phase_id
+          - match_id
+          - attacker_player_id
+          - receiver_player_id
+          - created_at
+          - count
+          - total_damage
+          - avg_damage
+          - min_damage
+          - max_damage
+          - total_headshots
+          - avg_headshots
+          - total_bodyshots
+          - avg_bodyshots
+          - total_legshots
+          - avg_legshots
+          - headshot_rate
+
+      - join_path: game_map_round_damages.attacker_players
+        prefix: true
+        includes:
+          - handle
+
+      - join_path: game_map_round_damages.receiver_players
+        prefix: true
+        includes:
+          - handle
+
+      - join_path: game_map_round_damages.game_map_rounds
+        prefix: true
+        includes:
+          - round_number
+          - win_type
+          - winning_team
+
+      - join_path: game_map_round_damages.game_map_rounds.game_maps
+        prefix: true
+        includes:
+          - map_name
+
+      - join_path: game_map_round_damages.game_map_rounds.matches
+        prefix: true
+        includes:
+          - patch

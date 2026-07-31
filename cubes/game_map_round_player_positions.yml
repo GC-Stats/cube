@@ -11,6 +11,12 @@ cubes:
         relationship: many_to_one
         sql: "{CUBE}.game_map_round_kill_id = {game_map_round_kills}.id"
 
+      # See the matching comment in game_map_round_kills.yml for why this
+      # direct edge exists and the fan-out caveat.
+      - name: round_team_results
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_round_id = {round_team_results}.game_map_round_id"
+
     dimensions:
       - name: id
         sql: id

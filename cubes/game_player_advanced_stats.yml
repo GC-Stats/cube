@@ -1,0 +1,288 @@
+cubes:
+  - name: game_player_advanced_stats
+    sql_table: gc.game_player_advanced_stats
+
+    joins:
+      - name: game_maps
+        relationship: many_to_one
+        sql: "{CUBE}.game_map_id = {game_maps}.id"
+
+      - name: players
+        relationship: many_to_one
+        sql: "{CUBE}.player_id = {players}.id"
+
+      - name: teams
+        relationship: many_to_one
+        sql: "{CUBE}.team_id = {teams}.id"
+
+      # game_player_stats and game_player_advanced_stats are both one row
+      # per player per map (no shared single-column FK, hence the composite
+      # condition) — genuinely one_to_one, so joining them never fans out,
+      # unlike the round-grain many-to-many joins elsewhere in this model.
+      - name: game_player_stats
+        relationship: one_to_one
+        sql: "{CUBE}.player_id = {game_player_stats}.player_id AND {CUBE}.game_map_id = {game_player_stats}.game_map_id"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: tournament_id
+        sql: tournament_id
+        type: number
+
+      - name: phase_id
+        sql: phase_id
+        type: number
+
+      - name: match_id
+        sql: match_id
+        type: number
+
+      - name: game_map_id
+        sql: game_map_id
+        type: number
+
+      - name: player_id
+        sql: player_id
+        type: number
+
+      - name: team_id
+        sql: team_id
+        type: number
+
+      - name: agent_name
+        sql: agent_name
+        type: string
+
+      - name: created_at
+        sql: created_at
+        type: time
+
+    measures:
+      - name: count
+        type: count
+
+      # --- Round-type win rates: won/played per situation, summed across
+      # whatever grouping is applied (per player, per team, per tournament...),
+      # plus a ready-to-use percentage so a real win rate doesn't require the
+      # caller to divide two measures themselves. Mirrors headshot_rate's
+      # pattern in game_map_round_damages.yml.
+      - name: pistol_rounds_won
+        sql: pistol_won
+        type: sum
+
+      - name: pistol_rounds_played
+        sql: pistol_played
+        type: sum
+
+      - name: pistol_win_rate
+        sql: "SUM(pistol_won) / NULLIF(SUM(pistol_played), 0)"
+        type: number
+        format: percent
+
+      - name: eco_rounds_won
+        sql: eco_won
+        type: sum
+
+      - name: eco_rounds_played
+        sql: eco_played
+        type: sum
+
+      - name: eco_win_rate
+        sql: "SUM(eco_won) / NULLIF(SUM(eco_played), 0)"
+        type: number
+        format: percent
+
+      - name: force_rounds_won
+        sql: force_won
+        type: sum
+
+      - name: force_rounds_played
+        sql: force_played
+        type: sum
+
+      - name: force_win_rate
+        sql: "SUM(force_won) / NULLIF(SUM(force_played), 0)"
+        type: number
+        format: percent
+
+      - name: full_buy_rounds_won
+        sql: full_buy_won
+        type: sum
+
+      - name: full_buy_rounds_played
+        sql: full_buy_played
+        type: sum
+
+      - name: full_buy_win_rate
+        sql: "SUM(full_buy_won) / NULLIF(SUM(full_buy_played), 0)"
+        type: number
+        format: percent
+
+      - name: post_plant_rounds_won
+        sql: post_plant_won
+        type: sum
+
+      - name: post_plant_rounds_played
+        sql: post_plant_played
+        type: sum
+
+      - name: post_plant_win_rate
+        sql: "SUM(post_plant_won) / NULLIF(SUM(post_plant_played), 0)"
+        type: number
+        format: percent
+
+      # --- Attack / defense side split
+      - name: atk_rounds
+        sql: atk_rounds
+        type: sum
+
+      - name: atk_rounds_won
+        sql: atk_rounds_won
+        type: sum
+
+      - name: atk_win_rate
+        sql: "SUM(atk_rounds_won) / NULLIF(SUM(atk_rounds), 0)"
+        type: number
+        format: percent
+
+      - name: atk_kills
+        sql: atk_kills
+        type: sum
+
+      - name: avg_atk_kast_percentage
+        sql: atk_kast_percentage
+        type: avg
+
+      - name: def_rounds
+        sql: def_rounds
+        type: sum
+
+      - name: def_rounds_won
+        sql: def_rounds_won
+        type: sum
+
+      - name: def_win_rate
+        sql: "SUM(def_rounds_won) / NULLIF(SUM(def_rounds), 0)"
+        type: number
+        format: percent
+
+      - name: def_kills
+        sql: def_kills
+        type: sum
+
+      - name: avg_def_kast_percentage
+        sql: def_kast_percentage
+        type: avg
+
+      # --- Clutches: X-vs-1-won / X-vs-1-attempted per multiplier, plus a
+      # rate. 1v4/1v5 samples are small per player but still valid to
+      # aggregate across a team/tournament.
+      - name: clutch_1v1_won
+        sql: clutch_1v1_won
+        type: sum
+
+      - name: clutch_1v1_total
+        sql: clutch_1v1_total
+        type: sum
+
+      - name: clutch_1v1_win_rate
+        sql: "SUM(clutch_1v1_won) / NULLIF(SUM(clutch_1v1_total), 0)"
+        type: number
+        format: percent
+
+      - name: clutch_1v2_won
+        sql: clutch_1v2_won
+        type: sum
+
+      - name: clutch_1v2_total
+        sql: clutch_1v2_total
+        type: sum
+
+      - name: clutch_1v2_win_rate
+        sql: "SUM(clutch_1v2_won) / NULLIF(SUM(clutch_1v2_total), 0)"
+        type: number
+        format: percent
+
+      - name: clutch_1v3_won
+        sql: clutch_1v3_won
+        type: sum
+
+      - name: clutch_1v3_total
+        sql: clutch_1v3_total
+        type: sum
+
+      - name: clutch_1v3_win_rate
+        sql: "SUM(clutch_1v3_won) / NULLIF(SUM(clutch_1v3_total), 0)"
+        type: number
+        format: percent
+
+      - name: clutch_1v4_won
+        sql: clutch_1v4_won
+        type: sum
+
+      - name: clutch_1v4_total
+        sql: clutch_1v4_total
+        type: sum
+
+      - name: clutch_1v4_win_rate
+        sql: "SUM(clutch_1v4_won) / NULLIF(SUM(clutch_1v4_total), 0)"
+        type: number
+        format: percent
+
+      - name: clutch_1v5_won
+        sql: clutch_1v5_won
+        type: sum
+
+      - name: clutch_1v5_total
+        sql: clutch_1v5_total
+        type: sum
+
+      - name: clutch_1v5_win_rate
+        sql: "SUM(clutch_1v5_won) / NULLIF(SUM(clutch_1v5_total), 0)"
+        type: number
+        format: percent
+
+      # --- Multikills, trades, plants/defuses
+      - name: multikill_2k
+        sql: multikill_2k
+        type: sum
+
+      - name: multikill_3k
+        sql: multikill_3k
+        type: sum
+
+      - name: multikill_4k
+        sql: multikill_4k
+        type: sum
+
+      - name: multikill_5k
+        sql: multikill_5k
+        type: sum
+
+      - name: trade_kills
+        sql: trade_kills
+        type: sum
+
+      - name: traded_deaths
+        sql: traded_deaths
+        type: sum
+
+      - name: plants
+        sql: plants
+        type: sum
+
+      - name: defuses
+        sql: defuses
+        type: sum
+
+      # Map win rate at this table's own grain (one row per player per
+      # map) — e.g. "win rate on maps where this player got a 1v3 clutch"
+      # is then a plain single-table filter, no join-driven fan-out.
+      - name: win_rate
+        sql: "CASE WHEN {CUBE}.team_id = {game_maps.winning_team_id} THEN 1 ELSE 0 END"
+        type: avg
+        format: percent
